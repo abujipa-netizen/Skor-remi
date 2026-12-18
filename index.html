@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skor Remi</title>
+<meta name="claude:search" content="Aplikasi penghitung skor permainan kartu remi untuk 4 pemain. Menu permainan baru, lanjutkan permainan tersimpan, dan papan peringkat top player. Nama pemain bisa diganti, game berakhir di 100 poin atau lebih, ada bintang dan penanda ngasut kartu.">
+<style>
+:root{--bg:#f5f3ee;--card:#fff;--tx:#1d2b24;--mu:#6b7a72;--ac:#1f7a4d;--acx:#fff;--bd:#e1ded5;--hi:#fff4c9;--dn:#c0392b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a16;--card:#1c2822;--tx:#eaf1ed;--mu:#93a59b;--ac:#3fb67a;--acx:#0b1510;--bd:#2c3b33;--hi:#3a3514;--dn:#ff7a6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a16;--card:#1c2822;--tx:#eaf1ed;--mu:#93a59b;--ac:#3fb67a;--acx:#0b1510;--bd:#2c3b33;--hi:#3a3514;--dn:#ff7a6b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:14px;max-width:520px;margin-inline:auto}
+h1{font-size:20px;margin:6px 0 12px}
+h2{font-size:15px;margin:18px 0 8px}
+.logo{font-size:56px;text-align:center;margin-top:24px}
+.ttl{text-align:center;font-size:26px;font-weight:800;margin:4px 0 24px}
+.big{display:block;width:100%;text-align:left;padding:18px;font-size:18px;font-weight:700;margin-bottom:12px;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px}
+.big small{display:block;font-size:13px;font-weight:400;color:var(--mu);margin-top:4px}
+.back{background:none;color:var(--ac);font-weight:600;padding:6px 0;font-size:15px}
+.hd{display:flex;justify-content:space-between;align-items:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px}
+.card.lead{background:var(--hi);border-color:#e0b400}
+.card input.nm{width:100%;border:0;background:transparent;color:var(--tx);font-size:15px;font-weight:600;padding:2px 0;border-bottom:1px dashed var(--bd)}
+.tot{font-size:38px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
+.sub{font-size:12px;color:var(--mu)}
+.ngs{display:inline-block;margin-top:8px;padding:3px 9px;border-radius:99px;background:var(--dn);color:#fff;font-size:12px;font-weight:700}
+.star{font-size:14px;margin-top:4px;letter-spacing:1px}
+.over{margin:12px 0 0;padding:12px;border-radius:12px;background:var(--dn);color:#fff;font-weight:600;font-size:14px;line-height:1.4}
+.over button{margin-top:10px;width:100%;background:#fff;color:var(--dn);font-weight:700}
+.rin label{display:block;font-size:12px;color:var(--mu);margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rin input{width:100%;font-size:20px;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+button{font:inherit;border:0;border-radius:12px;padding:13px;cursor:pointer}
+.pri{width:100%;background:var(--ac);color:var(--acx);font-weight:700;font-size:16px;margin-top:10px}
+.pri:disabled{opacity:.4;cursor:not-allowed}
+.sec{background:transparent;color:var(--tx);border:1px solid var(--bd);padding:8px 12px;font-size:13px}
+.sec.warn{color:var(--dn);border-color:var(--dn)}
+.row{display:grid;grid-template-columns:28px repeat(4,1fr) 30px;gap:4px;align-items:center;padding:7px 0;border-bottom:1px solid var(--bd);font-variant-numeric:tabular-nums;text-align:center;font-size:14px}
+.row5{grid-template-columns:34px 1fr 44px 84px 40px}
+.row5 .l{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row.h{font-size:11px;color:var(--mu);font-weight:600}
+.row .x,.x{background:none;color:var(--mu);padding:2px 6px;font-size:16px}
+.bar{display:flex;gap:8px;margin-top:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+select{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:8px;font-size:13px}
+.empty{color:var(--mu);font-size:13px;padding:8px 0}
+.sv{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.svi{flex:1;cursor:pointer}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<div id="menu">
+  <div class="logo">🃏</div><div class="ttl">Skor Remi</div>
+  <button class="big" id="bnew">🃏 Permainan Baru<small>Mulai hitung skor dari nol</small></button>
+  <button class="big" id="bcont">▶️ Lanjutkan Permainan <span id="cnt"></span><small>Buka permainan yang sudah tersimpan</small></button>
+  <button class="big" id="btop">🏆 Top Player<small>Peringkat pemain terbaik</small></button>
+</div>
+
+<div id="cont" hidden>
+  <button class="back" data-go="menu">← Menu</button>
+  <h1>Lanjutkan Permainan</h1>
+  <div id="cl"></div>
+</div>
+
+<div id="top" hidden>
+  <button class="back" data-go="menu">← Menu</button>
+  <h1>🏆 Top Player</h1>
+  <div id="tl"></div>
+  <div class="sub" style="margin-top:10px">Hasil dicatat saat kamu menekan "Selesai &amp; catat hasil". Nama bawaan "Pemain 1 sampai 4" tidak dihitung. ⭐ = berapa kali mencapai 100+.</div>
+  <div class="bar"><span></span><button class="sec warn" id="rtop">Reset Top Player</button></div>
+</div>
+
+<div id="game" hidden>
+  <div class="hd"><button class="back" id="gback">← Menu</button><span class="sub">Tersimpan otomatis</span></div>
+  <div class="grid" id="players"></div>
+  <div id="over" class="over" hidden><div id="ovt"></div><button id="fin">✅ Selesai &amp; catat hasil</button></div>
+  <h2>Tambah ronde baru</h2>
+  <div class="grid rin" id="rin"></div>
+  <button class="pri" id="save">Simpan Ronde</button>
+  <div class="sub" style="margin-top:6px">Isi poin tiap pemain di ronde ini (boleh minus), total dihitung otomatis.</div>
+  <h2>Riwayat ronde</h2>
+  <div id="hist"></div>
+  <div class="bar">
+    <select id="mode"><option value="high">Skor tertinggi menang</option><option value="low">Skor terendah menang</option></select>
+    <button class="sec warn" id="clr">Kosongkan ronde</button>
+  </div>
+</div>
+<datalist id="pl"></datalist>
+
+<script>
+var KEY="skor-remi-v2",DEF=/^Pemain \d$/;
+var D={games:[],stats:{},cur:null};
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]});}
+function key(n){return n.trim().toLowerCase()}
+function st(n){var k=key(n);return D.stats[k]||(D.stats[k]={n:n.trim(),g:0,w:0,s:0});}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}}
+function migrate(){try{var o=JSON.parse(localStorage.getItem("skor-remi-v1")||"null");if(!o||!o.names)return;
+  if(o.rounds&&o.rounds.length)D.games.push({id:Date.now(),names:o.names,rounds:o.rounds,mode:o.mode||"high",t:Date.now()});
+  (o.stars||[]).forEach(function(n,i){if(n&&!DEF.test(o.names[i]))st(o.names[i]).s+=n;});}catch(e){}}
+try{var r=localStorage.getItem(KEY);if(r)D=Object.assign(D,JSON.parse(r));else migrate();}catch(e){}
+function G(){return D.games.filter(function(g){return g.id===D.cur})[0]}
+function tot(g){var t=[0,0,0,0];g.rounds.forEach(function(r){for(var i=0;i<4;i++)t[i]+=r[i];});return t;}
+function two(b,fn){if(b.dataset.c){delete b.dataset.c;clearTimeout(b._t);b.textContent=b._o;fn();return;}b.dataset.c=1;b._o=b.textContent;b.textContent="Yakin? Tap lagi";b._t=setTimeout(function(){delete b.dataset.c;b.textContent=b._o;},3000);}
+function show(v){["menu","cont","game","top"].forEach(function(x){$(x).hidden=x!==v});
+  if(v==="menu"||v==="cont")renderMenu();if(v==="top")renderTop();if(v==="game")renderGame();window.scrollTo(0,0);}
+
+function renderMenu(){
+  var l=D.games.slice().sort(function(a,b){return b.t-a.t});
+  $("cnt").textContent=l.length?"("+l.length+")":"";
+  $("cl").innerHTML=l.map(function(g){return '<div class="card sv"><div class="svi" data-o="'+g.id+'"><b>'+esc(g.names.join(", "))+'</b><div class="sub">Ronde '+g.rounds.length+' • '+new Date(g.t).toLocaleDateString("id-ID",{day:"numeric",month:"short"})+'</div></div><button class="x" data-del="'+g.id+'" aria-label="Hapus">🗑</button></div>'}).join("")||'<div class="empty">Belum ada permainan tersimpan.</div>';
+}
+function renderTop(){
+  var a=Object.keys(D.stats).map(function(k){return D.stats[k]}).filter(function(s){return s.g>0}).sort(function(x,y){return y.w-x.w||(y.w/y.g)-(x.w/x.g)||x.g-y.g});
+  var m=["🥇","🥈","🥉"];
+  $("tl").innerHTML=a.length?'<div class="row row5 h"><span>#</span><span class="l">Nama</span><span>Main</span><span>Menang</span><span>⭐</span></div>'+a.map(function(s,i){return '<div class="row row5"><span>'+(m[i]||i+1)+'</span><span class="l">'+esc(s.n)+'</span><span>'+s.g+'</span><span><b>'+s.w+'</b> <span class="sub">'+Math.round(s.w/s.g*100)+'%</span></span><span>'+s.s+'</span></div>'}).join(""):'<div class="empty">Belum ada data. Selesaikan sebuah permainan lalu tekan "Selesai &amp; catat hasil".</div>';
+}
+function renderGame(){
+  var g=G();if(!g){show("menu");return;}
+  var t=tot(g),best=g.mode==="low"?Math.min.apply(null,t):Math.max.apply(null,t);
+  var lo=Math.min.apply(null,t),hi=Math.max.apply(null,t),lead=g.rounds.length>0&&t.filter(function(v){return v===best}).length===1,showNg=g.rounds.length>0&&lo!==hi,over=hi>=100;
+  $("pl").innerHTML=Object.keys(D.stats).map(function(k){return '<option value="'+esc(D.stats[k].n)+'">'}).join("");
+  $("players").innerHTML=t.map(function(v,i){
+    var sd=D.stats[key(g.names[i])],sn=sd?sd.s:0;
+    return '<div class="card'+(lead&&v===best?' lead':'')+'"><input class="nm" list="pl" data-i="'+i+'" value="'+esc(g.names[i])+'" maxlength="16" aria-label="Nama pemain '+(i+1)+'">'+(sn?'<div class="star">'+'⭐'.repeat(Math.min(sn,8))+(sn>8?'+'+(sn-8):'')+'</div>':'')+'<div class="tot">'+v+'</div>'+(showNg&&v===lo?'<div class="ngs">🃏 Ngasut kartu</div>':'')+'<div class="sub">'+(v>=100?'🏁 Mencapai 100+':(lead&&v===best?'👑 Memimpin':'Total poin'))+'</div></div>';
+  }).join("");
+  var old=[].map.call(document.querySelectorAll("#rin input"),function(e){return e.value});
+  $("rin").innerHTML=g.names.map(function(n,i){return '<div><label>'+esc(n)+'</label><input type="number" inputmode="numeric" placeholder="0" data-r="'+i+'" value="'+(old[i]||"")+'"'+(over?' disabled':'')+'></div>'}).join("");
+  var h=g.rounds.length?'<div class="row h"><span>#</span>'+g.names.map(function(n){return '<span>'+esc(n)+'</span>'}).join("")+'<span></span></div>':'<div class="empty">Belum ada ronde.</div>';
+  for(var k=g.rounds.length-1;k>=0;k--)h+='<div class="row"><span class="sub">'+(k+1)+'</span>'+g.rounds[k].map(function(v){return '<span>'+v+'</span>'}).join("")+'<button class="x" data-d="'+k+'" aria-label="Hapus ronde">✕</button></div>';
+  $("hist").innerHTML=h;$("mode").value=g.mode;
+  var ob=$("over");
+  if(over){var w=[];t.forEach(function(v,i){if(v>=100)w.push(g.names[i])});ob.hidden=false;$("ovt").textContent="🏁 Permainan selesai! "+w.join(", ")+" mencapai 100+. Tekan tombol di bawah untuk mencatat hasil ke Top Player.";}else ob.hidden=true;
+  $("save").disabled=over;
+}
+function touch(g){g.t=Date.now();save();}
+function leave(){var g=G();if(g&&!g.rounds.length&&g.names.every(function(n){return DEF.test(n)}))D.games=D.games.filter(function(x){return x.id!==g.id});D.cur=null;save();show("menu");}
+function finalize(){
+  var g=G();if(!g)return;var t=tot(g),best=g.mode==="low"?Math.min.apply(null,t):Math.max.apply(null,t);
+  g.names.forEach(function(n,i){if(DEF.test(n))return;var s=st(n);s.g++;if(t[i]===best)s.w++;if(t[i]>=100)s.s++;});
+  D.games=D.games.filter(function(x){return x.id!==g.id});D.cur=null;save();show("top");
+}
+
+$("bnew").onclick=function(){var id=Date.now();D.games.push({id:id,names:["Pemain 1","Pemain 2","Pemain 3","Pemain 4"],rounds:[],mode:"high",t:id});D.cur=id;save();show("game");};
+$("bcont").onclick=function(){show("cont");};
+$("btop").onclick=function(){show("top");};
+$("gback").onclick=leave;
+$("fin").onclick=finalize;
+$("rtop").onclick=function(e){two(e.target,function(){D.stats={};save();renderTop();});};
+$("clr").onclick=function(e){two(e.target,function(){var g=G();if(g){g.rounds=[];touch(g);renderGame();}});};
+document.addEventListener("click",function(e){
+  var d=e.target.dataset;
+  if(d.go)show(d.go);
+  else if(d.o){D.cur=+d.o;show("game");}
+  else if(d.del!==undefined)two(e.target,function(){D.games=D.games.filter(function(x){return x.id!==+d.del});save();renderMenu();});
+  else if(d.d!==undefined){var g=G();if(g){g.rounds.splice(+d.d,1);touch(g);renderGame();}}
+});
+$("players").addEventListener("input",function(e){
+  var g=G(),i=e.target.dataset.i;if(!g||i===undefined)return;
+  g.names[+i]=e.target.value||"Pemain "+(+i+1);touch(g);
+  var l=document.querySelectorAll("#rin label");if(l[+i])l[+i].textContent=g.names[+i];
+});
+$("players").addEventListener("change",function(e){if(e.target.dataset.i!==undefined)renderGame();});
+$("save").onclick=function(){
+  var g=G();if(!g)return;
+  var ins=document.querySelectorAll("#rin input"),r=[],any=false;
+  for(var i=0;i<4;i++){var v=parseInt(ins[i].value,10);if(isNaN(v))v=0;if(ins[i].value!=="")any=true;r.push(v);}
+  if(!any||Math.max.apply(null,tot(g))>=100)return;
+  g.rounds.push(r);touch(g);[].forEach.call(ins,function(e){e.value=""});renderGame();
+};
+$("mode").onchange=function(e){var g=G();if(g){g.mode=e.target.value;touch(g);renderGame();}};
+show("menu");
+</script>
+</body>
+</html>
